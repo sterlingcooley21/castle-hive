@@ -1,0 +1,21 @@
+[project]
+name = "castle-hive"
+version = "0.1.0"
+description = "A distributed command execution architecture - Castle (Python server) coordinating Hive (Rust agents)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Sterling" }
+]
+
+[tool.uv.workspace]
+members = ["castle"]
+
+[tool.uv.sources]
+castle = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+

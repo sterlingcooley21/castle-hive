@@ -1,0 +1,99 @@
+// Castle/Hive Protocol Buffer Definitions
+// Shared message definitions for Python Castle server and Rust Hive agents
+syntax = "proto3";
+package hive.v1;
+
+// Envelope wraps all messages for type discrimination and correlation
+message Envelope {
+    uint64 id = 1;           // Request/response correlation ID
+    uint32 type = 2;         // Message type discriminator
+    bytes data = 3;          // Serialized inner message
+    bool unknown_type = 4;   // Forward compatibility flag
+}
+
+// Message types enumeration
+enum MessageType {
+    MESSAGE_TYPE_UNSPECIFIED = 0;
+    MESSAGE_TYPE_REGISTER = 1;
+    MESSAGE_TYPE_HEARTBEAT = 2;
+    MESSAGE_TYPE_COMMAND = 3;
+    MESSAGE_TYPE_RESPONSE = 4;
+    MESSAGE_TYPE_PING = 5;
+    MESSAGE_TYPE_PONG = 6;
+}
+
+// Agent registration message - sent on initial connection
+message AgentRegistration {
+    string agent_id = 1;
+    string hostname = 2;
+    string os = 3;
+    string arch = 4;
+    map<string, string> grains = 5;  // System facts (SaltStack pattern)
+    string version = 6;              // Agent version
+}
+
+// Heartbeat message - periodic keepalive
+message Heartbeat {
+    uint64 timestamp = 1;
+    string status = 2;
+    map<string, string> metrics = 3;  // Optional metrics
+}
+
+// Command request from server to agent
+message CommandRequest {
+    string command = 1;
+    repeated string args = 2;
+    int32 timeout_secs = 3;
+    map<string, string> env = 4;
+    string working_dir = 5;
+    bool capture_output = 6;
+}
+
+// Command response from agent to server
+message CommandResponse {
+    int32 exit_code = 1;
+    bytes stdout = 2;
+    bytes stderr = 3;
+    bool timed_out = 4;
+    int64 duration_ms = 5;
+}
+
+// File operations
+message FileRequest {
+    string path = 1;
+    bytes content = 2;  // For write operations
+    string operation = 3;  // read, write, delete, list
+}
+
+message FileResponse {
+    bool success = 1;
+    bytes content = 2;
+    string error = 3;
+    repeated FileInfo files = 4;  // For directory listing
+}
+
+message FileInfo {
+    string name = 1;
+    string path = 2;
+    int64 size = 3;
+    bool is_dir = 4;
+    int64 modified = 5;
+}
+
+// System information request/response
+message SystemInfoRequest {
+    repeated string fields = 1;  // Specific fields to query, empty = all
+}
+
+message SystemInfoResponse {
+    string hostname = 1;
+    string os = 2;
+    string arch = 3;
+    string kernel = 4;
+    int64 uptime_secs = 5;
+    int32 cpu_count = 6;
+    int64 memory_total = 7;
+    int64 memory_available = 8;
+    map<string, string> extra = 9;
+}
+
